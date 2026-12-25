@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Простий тест для USSS (Основні правила) | Quant RP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        atlas: {
+                            bg: '#09090b',
+                            surface: '#111115',
+                            card: '#18181f',
+                            border: '#272732',
+                            accent: '#6366f1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: #f4f4f5;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Верхня панель з індикатором прогресу -->
+    <header class="sticky top-0 z-30 bg-atlas-bg/85 backdrop-blur-md border-b border-atlas-border">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold tracking-widest uppercase text-indigo-400">ATLAS</span>
+                            <span class="text-zinc-600">•</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">USSS</span>
+                        </div>
+                        <h1 class="text-base sm:text-lg font-bold text-white leading-tight">Простий тест для USSS (Основні правила)</h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-medium">
+                    <div class="px-3 py-1.5 rounded-lg bg-atlas-card border border-atlas-border flex items-center gap-2">
+                        <span class="text-zinc-400">Відповідей:</span>
+                        <span id="answered-count" class="text-white font-bold">0 / 12</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full h-1.5 bg-zinc-800/80 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-400 transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основний контент -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- Панель дій -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div id="question-step-label" class="text-xs sm:text-sm font-semibold text-zinc-400">
+                Питання 1 з 12
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="shuffleQuiz()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-indigo-200 hover:text-white bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+                    </svg>
+                    Перемішати питання
+                </button>
+                <button onclick="resetQuiz()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-300 hover:text-white bg-atlas-surface hover:bg-atlas-card border border-atlas-border transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Пройти ще раз
+                </button>
+            </div>
+        </div>
+
+        <!-- Екран проходження (суворо по одному питанню без спойлерів) -->
+        <section id="quiz-stage" class="space-y-5">
+            <!-- Навігація по номерах без індикаторів правильності -->
+            <div id="number-nav" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Картка поточного питання -->
+            <div id="question-card" class="p-5 sm:p-7 rounded-2xl bg-atlas-card border border-atlas-border shadow-xl animate-fade-in"></div>
+
+            <!-- Кнопки Назад / Наступне / Завершити тест -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                <button id="prev-btn" onclick="prevQuestion()" class="px-5 py-3 rounded-xl bg-atlas-card border border-atlas-border text-sm font-semibold text-zinc-200 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Назад
+                </button>
+
+                <div class="flex items-center gap-3">
+                    <button id="next-btn" onclick="nextQuestion()" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+                        Далі
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+
+                    <button id="finish-btn" onclick="finishQuiz()" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all">
+                        Завершити тест
+                    </button>
+                </div>
+            </div>
+
+            <!-- Повідомлення про незавершені питання (без alert/confirm) -->
+            <div id="validation-note" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm"></div>
+        </section>
+
+        <!-- Фінальний екран результатів -->
+        <section id="results-stage" class="hidden animate-fade-in">
+            <div class="p-8 sm:p-10 rounded-2xl bg-atlas-card border border-indigo-500/30 shadow-2xl">
+                <div class="text-center max-w-md mx-auto">
+                    <span class="inline-block text-xs font-bold uppercase tracking-widest text-indigo-400 mb-3">Результат</span>
+                    <div id="res-score" class="text-5xl sm:text-6xl font-extrabold text-white tracking-tight mb-2">0 / 12</div>
+                    <div id="res-percent" class="text-lg sm:text-xl font-semibold text-indigo-300 mb-6">0%</div>
+
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-atlas-surface border border-atlas-border text-sm text-zinc-300 mb-8">
+                        <span class="text-zinc-500">Час проходження:</span>
+                        <span id="res-time" class="font-bold text-white">00:00</span>
+                    </div>
+
+                    <div>
+                        <button onclick="resetQuiz()" class="px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all shadow-lg shadow-indigo-500/20">
+                            Пройти ще раз
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-atlas-border/60 py-5 mt-auto">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center text-xs text-zinc-500">
+            ATLAS • Quant RP — Простий тест для USSS (Основні правила)
+        </div>
+    </footer>
+
+    <script>
+        const baseQuestions = [
+            {
+                id: 1,
+                text: "Коли агентам USSS можна наглядати за прокурорами та суддями? (ст. 3.1.2)",
+                correct: "Б",
+                options: [
+                    { key: "А", text: "Завжди, коли захочеться" },
+                    { key: "Б", text: "Тільки коли вони беруть участь у процесуальних діях (наприклад, у затриманні)" },
+                    { key: "В", text: "Тільки з дозволу Губернатора" },
+                    { key: "Г", text: "Ніколи не можна" }
+                ]
+            },
+            {
+                id: 2,
+                text: "Що можна робити агенту USSS під час нагляду за затриманням? (ст. 3.1.2)",
+                correct: "В",
+                options: [
+                    { key: "А", text: "Втручатися і командувати офіцерами" },
+                    { key: "Б", text: "Відпустити затриманого самостійно" },
+                    { key: "В", text: "Не втручатися, але можна попросити документи та отримати відео/докази" },
+                    { key: "Г", text: "Затримувати прокурора" }
+                ]
+            },
+            {
+                id: 3,
+                text: "Який правильний порядок посад в USSS від найвищої до найнижчої? (ст. 5.3)",
+                correct: "Б",
+                options: [
+                    { key: "А", text: "Директор → Заступник → Агент → Спецагент → Стажер" },
+                    { key: "Б", text: "Директор → Заступник → Спецагент → Агент → Стажер" },
+                    { key: "В", text: "Директор → Спецагент → Заступник → Агент → Стажер" },
+                    { key: "Г", text: "Директор → Агент → Спецагент → Стажер" }
+                ]
+            },
+            {
+                id: 4,
+                text: "Коли агент USSS може зайти на закриту територію? (ст. 3.7)",
+                correct: "Б",
+                options: [
+                    { key: "А", text: "Щоб просто прогулятися" },
+                    { key: "Б", text: "Щоб провести нагляд за діями силовиків" },
+                    { key: "В", text: "Щоб перевірити сумки працівників" },
+                    { key: "Г", text: "Щоб відпочити" }
+                ]
+            },
+            {
+                id: 5,
+                text: "Хто з USSS має повний доступ до держтаємниці? (Закон про держтаємницю, ст. 1)",
+                correct: "Б",
+                options: [
+                    { key: "А", text: "Будь-який працівник у вихідний" },
+                    { key: "Б", text: "Агент USSS під час роботи" },
+                    { key: "В", text: "Стажер USSS" },
+                    { key: "Г", text: "Ніхто не має" }
+                ]
+            },
+            {
+                id: 6,
+                text: "Що означає принцип невідкладності?",
+                correct: "Б",
+                options: [
+                    { key: "А", text: "Працювати уважно і все перевіряти" },
+                    { key: "Б", text: "Реагувати на порушення одразу, без затягувань" },
+                    { key: "В", text: "Затримувати всіх без пояснень" },
+                    { key: "Г", text: "Чекати добу перед затриманням" }
+                ]
+            },
+            {
+                id: 7,
+                text: "Що означає принцип адекватності?",
+                correct: "Б",
+                options: [
+                    { key: "А", text: "Реагувати на порушення швидко" },
+                    { key: "Б", text: "Діяти професійно, за правилами та розібратися в ситуації перед висновками" },
+                    { key: "В", text: "Спілкуватися тільки письмово" },
+                    { key: "Г", text: "Самому придумувати покарання" }
+                ]
+            },
+            {
+                id: 8,
+                text: "На чию користь вирішуються всі сумніви, якщо вину не вдалося точно довести? (Презумпція невинуватості)",
+                correct: "В",
+                options: [
+                    { key: "А", text: "На користь того, хто звинувачує" },
+                    { key: "Б", text: "На розсуд агента" },
+                    { key: "В", text: "На користь обвинуваченого" },
+                    { key: "Г", text: "Штрафують обох" }
+                ]
+            },
+            {
+                id: 9,
+                text: "Через скільки днів відсутності у штаті (без відпустки) можуть звільнити? (Трудовий кодекс, ст. 7.2)",
+                correct: "Б",
+                options: [
+                    { key: "А", text: "Більше 3 днів" },
+                    { key: "Б", text: "Більше 5 днів" },
+                    { key: "В", text: "Більше 7 днів" },
+                    { key: "Г", text: "Більше 10 днів" }
+                ]
+            },
+            {
+                id: 10,
+                text: "За яким документом агенти USSS патрулюють штат? (ст. 3.1.2)",
+                correct: "А",
+                options: [
+                    { key: "А", text: "За Конституцією штату Quant (ст. 3.6)" },
+                    { key: "Б", text: "За Статутом USSS" },
+                    { key: "В", text: "За Дорожнім кодексом" },
+                    { key: "Г", text: "За власним бажанням" }
+                ]
+            },
+            {
+                id: 11,
+                text: "Скільки разів треба усно попередити людину перед тим, як застосувати силу або спецзасоби?",
+                correct: "В",
+                options: [
+                    { key: "А", text: "1 раз" },
+                    { key: "Б", text: "2 рази" },
+                    { key: "В", text: "3 рази" },
+                    { key: "Г", text: "Попереджати не треба" }
+                ]
+            },
+            {
+                id: 12,
+                text: "Коли можна одразу стріляти (4-та стадія), пропустивши всі попередні стадії?",
+                correct: "В",
+                options: [
+                    { key: "А", text: "Якщо людина не показує паспорт" },
+                    { key: "Б", text: "Якщо людина тікає" },
+                    { key: "В", text: "Коли є пряма загроза життю агента або інших людей" },
+                    { key: "Г", text: "На закритій території" }
+                ]
+            }
+        ];
+
+        let questions = baseQuestions.map(q => ({ ...q }));
+        let answers = {}; // { questionId: key }
+        let currentIndex = 0;
+        let isFinished = false;
+        let startTime = Date.now();
+        let elapsedSeconds = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            startTime = Date.now();
+            renderQuizStage();
+            updateProgress();
+        });
+
+        function chooseOption(questionId, key) {
+            if (isFinished) return;
+            answers[questionId] = key;
+            document.getElementById('validation-note').classList.add('hidden');
+            updateProgress();
+            renderQuizStage();
+        }
+
+        function goToQuestion(index) {
+            if (isFinished) return;
+            currentIndex = Math.max(0, Math.min(questions.length - 1, index));
+            document.getElementById('validation-note').classList.add('hidden');
+            renderQuizStage();
+        }
+
+        function prevQuestion() {
+            goToQuestion(currentIndex - 1);
+        }
+
+        function nextQuestion() {
+            goToQuestion(currentIndex + 1);
+        }
+
+        function updateProgress() {
+            const count = Object.keys(answers).length;
+            const total = questions.length;
+            document.getElementById('answered-count').textContent = `${count} / ${total}`;
+            document.getElementById('progress-bar').style.width = `${Math.round((count / total) * 100)}%`;
+        }
+
+        function renderQuizStage() {
+            const q = questions[currentIndex];
+            const selected = answers[q.id];
+
+            document.getElementById('question-step-label').textContent = `Питання ${currentIndex + 1} з ${questions.length}`;
+
+            // Навігація по номерах без спойлерів (лише поточне та факт вибору)
+            const navHTML = questions.map((item, idx) => {
+                const isCurrent = idx === currentIndex;
+                const isAnswered = Boolean(answers[item.id]);
+                let cls = "bg-atlas-surface border-atlas-border text-zinc-400 hover:text-white";
+                if (isCurrent) {
+                    cls = "bg-indigo-600 border-indigo-400 text-white font-bold";
+                } else if (isAnswered) {
+                    cls = "bg-zinc-800 border-indigo-500/40 text-indigo-200 font-semibold";
+                }
+                return `
+                    <button onclick="goToQuestion(${idx})" class="w-9 h-9 rounded-lg border text-xs transition-all ${cls}">
+                        ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('number-nav').innerHTML = navHTML;
+
+            // Варіанти без підсвічування правильності та без пояснень
+            const optionsHTML = q.options.map(opt => {
+                const isSelected = selected === opt.key;
+                const btnClass = isSelected
+                    ? "border-indigo-500 bg-indigo-500/20 text-white shadow-sm shadow-indigo-950/40"
+                    : "border-atlas-border bg-atlas-surface hover:border-indigo-500/50 hover:bg-zinc-800/80 text-zinc-200";
+                const badgeClass = isSelected
+                    ? "bg-indigo-500 border-indigo-400 text-white font-bold"
+                    : "bg-zinc-800 border-zinc-700 text-zinc-300";
+
+                return `
+                    <button onclick="chooseOption(${q.id}, '${opt.key}')" class="w-full text-left p-4 rounded-xl border transition-all flex items-center gap-3.5 ${btnClass}">
+                        <span class="w-8 h-8 rounded-lg border flex items-center justify-center text-sm shrink-0 ${badgeClass}">${opt.key}</span>
+                        <span class="text-sm sm:text-[15px] leading-snug">${opt.text}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('question-card').innerHTML = `
+                <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-2">Запитання #${q.id}</div>
+                <h2 class="text-lg sm:text-xl font-semibold text-white leading-relaxed mb-5">${q.text}</h2>
+                <div class="space-y-2.5">${optionsHTML}</div>
+            `;
+
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === questions.length - 1;
+        }
+
+        function finishQuiz() {
+            const unanswered = questions
+                .map((q, idx) => (!answers[q.id] ? idx + 1 : null))
+                .filter(Boolean);
+
+            if (unanswered.length > 0) {
+                const note = document.getElementById('validation-note');
+                note.textContent = `Ви відповіли не на всі запитання. Залишились номери: ${unanswered.join(', ')}. Оберіть варіанти для них, щоб завершити тест.`;
+                note.classList.remove('hidden');
+                return;
+            }
+
+            isFinished = true;
+            elapsedSeconds = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+            document.getElementById('quiz-stage').classList.add('hidden');
+            document.getElementById('results-stage').classList.remove('hidden');
+            renderResultsScreen();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function formatDuration(totalSec) {
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function renderResultsScreen() {
+            const total = questions.length;
+            const score = questions.reduce((acc, q) => acc + (answers[q.id] === q.correct ? 1 : 0), 0);
+            const percent = Math.round((score / total) * 100);
+
+            document.getElementById('res-score').textContent = `${score} / ${total}`;
+            document.getElementById('res-percent').textContent = `${percent}%`;
+            document.getElementById('res-time').textContent = formatDuration(elapsedSeconds);
+        }
+
+        function shuffleQuiz() {
+            const copy = baseQuestions.map(q => ({ ...q }));
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            questions = copy;
+            answers = {};
+            currentIndex = 0;
+            isFinished = false;
+            startTime = Date.now();
+            elapsedSeconds = 0;
+            document.getElementById('validation-note').classList.add('hidden');
+            document.getElementById('results-stage').classList.add('hidden');
+            document.getElementById('quiz-stage').classList.remove('hidden');
+            updateProgress();
+            renderQuizStage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            answers = {};
+            currentIndex = 0;
+            isFinished = false;
+            startTime = Date.now();
+            elapsedSeconds = 0;
+            document.getElementById('validation-note').classList.add('hidden');
+            document.getElementById('results-stage').classList.add('hidden');
+            document.getElementById('quiz-stage').classList.remove('hidden');
+            updateProgress();
+            renderQuizStage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
